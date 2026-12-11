@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="description" content="محول المحاضرات والكتب الذكي — تحويل محاضرات وكتب PDF إلى ملخصات ثنائية اللغة (English + فصحى + عامية مصرية) قابلة للطباعة A4 والتحميل كـ PDF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="محول المحاضرات" />
+  <title>محول المحاضرات والكتب الذكي</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="شعار التطبيق" class="brand-icon" />
+        <div>
+          <h1>محول المحاضرات والكتب الذكي</h1>
+          <p>نقل حرفي 100% (English + فصحى + عامية مصرية) للطباعة A4 وPDF</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-keys" id="btnToggleKeys">
+          <span class="key-dot" id="keyStatusDot"></span>
+          <span>🔑 مفاتيح API</span>
+        </button>
+        <button type="button" class="btn btn-install" id="btnInstallApp">
+          <span>📲</span>
+          <span id="installBtnLabel">تثبيت التطبيق</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- API Keys Settings Panel (Stored ONLY in localStorage) -->
+    <section class="panel keys-panel" id="keysPanel">
+      <div class="panel-head">
+        <h2>🔑 إعدادات مفاتيح الذكاء الاصطناعي (Gemini &amp; Groq)</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseKeys">إخفاء</button>
+      </div>
+      <div class="keys-grid">
+        <div>
+          <label class="field-label" for="geminiKeysInput">مفاتيح Google Gemini (يدعم مفاتيح AQ. الجديدة وAIza)</label>
+          <textarea id="geminiKeysInput" class="input keys-textarea" placeholder="AQ.xxxxxxxxxxxx&#10;AIzaSyxxxxxxxxxx (مفتاح في كل سطر للتبديل التلقائي)"></textarea>
+          <div class="field-hint">تُرسل عبر هيدر <code>x-goog-api-key</code> مع اكتشاف تلقائي لأحدث الموديلات المجانية (مثل gemini-3.8-flash و gemini-3.5-flash-lite).</div>
+        </div>
+        <div>
+          <label class="field-label" for="groqKeysInput">مفاتيح Groq (اختياري — للتبديل التلقائي والسرعة)</label>
+          <textarea id="groqKeysInput" class="input keys-textarea" placeholder="gsk_xxxxxxxxxxxx&#10;gsk_yyyyyyyyyyyy (مفتاح في كل سطر)"></textarea>
+          <div class="field-hint">اكتشاف تلقائي لموديلات Groq المجانية مثل <code>openai/gpt-oss-120b</code> و<code>qwen</code> و<code>llama-3.3</code>.</div>
+        </div>
+      </div>
+      <div class="keys-actions">
+        <button type="button" class="btn btn-primary" id="btnSaveKeys">💾 حفظ المفاتيح</button>
+        <button type="button" class="btn btn-teal" id="btnDiscoverModels">⚡ فحص واكتشاف الموديلات الشغالة</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearKeys">🗑️ مسح المفاتيح</button>
+      </div>
+      <div class="models-badges" id="discoveredModelsBox"></div>
+      <div class="privacy-note">
+        🔒 <strong>خصوصية كاملة:</strong> لا توجد أي مفاتيح API داخل الكود المصدري. مفاتيحك تُحفظ في <code>localStorage</code> على جهازك فقط وتُرسل مباشرة من متصفحك إلى خوادم Gemini / Groq.
+      </div>
+    </section>
+
+    <!-- Mode Switcher Tabs -->
+    <div class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">
+        <div class="tab-icon">📄</div>
+        <div>
+          <span class="tab-title">وضع المحاضرة الواحدة (PDF)</span>
+          <span class="tab-desc">رفع محاضرة واحدة وتحويلها فوراً لملف HTML قابل للطباعة A4 وتحميل PDF</span>
+        </div>
+      </button>
+      <button type="button" class="tab-btn" data-tab="book" role="tab" aria-selected="false">
+        <div class="tab-icon">📚</div>
+        <div>
+          <span class="tab-title">وضع الكتاب الكامل (حتى 100+ ورقة PDF)</span>
+          <span class="tab-desc">فحص الفهرس وعناوين الصفحات، اختيار المحاضرات، حذف الملغي، وتحويل مستقل أو مدمج</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: SINGLE LECTURE ==================== -->
+    <section class="tab-pane active" id="tab-single">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>📄 تحويل محاضرة واحدة (PDF)</h2>
+        </div>
+
+        <div class="dropzone" id="singleDropzone">
+          <div class="dropzone-icon">📤</div>
+          <div class="dropzone-title">اسحب ملف المحاضرة (PDF) هنا أو اضغط للاختيار</div>
+          <div class="dropzone-sub">يدعم جميع ملفات المحاضرات والشرائح (Slides) النصية والمصوّرة</div>
+          <input type="file" id="singleFileInput" accept="application/pdf,.pdf" hidden />
+          <div id="singleFileChip"></div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="singleTitle">اسم المحاضرة</label>
+            <input type="text" id="singleTitle" class="input" placeholder="مثال: Lecture 1 - Cardiovascular Physiology" />
+          </div>
+          <div>
+            <label class="field-label" for="singleStartPage">من صفحة</label>
+            <input type="number" id="singleStartPage" class="input" min="1" value="1" />
+          </div>
+          <div>
+            <label class="field-label" for="singleEndPage">إلى صفحة</label>
+            <input type="number" id="singleEndPage" class="input" min="1" value="1" />
+          </div>
+        </div>
+
+        <label class="field-label">خيار حذف الملغي (المشطوب عليه)</label>
+        <div class="radio-cards">
+          <label class="radio-card">
+            <input type="radio" name="singleCancelMode" value="none" checked />
+            <div>
+              <strong>تحويل الكل (بدون حذف)</strong>
+              <span>نقل حرفي 100% لجميع النصوص والبنود بدون استثناء.</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="singleCancelMode" value="digital" />
+            <div>
+              <strong>فحص النص والشطب الرقمي فقط</strong>
+              <span>يحذف النصوص المشطوبة بـ PDF Annotations (StrikeOut/Line/Redact).</span>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="singleCancelMode" value="vision" />
+            <div>
+              <strong>حذف الملغي بالفحص البصري (Gemini Vision)</strong>
+              <span>يفحص صورة كل صفحة + النص لحذف المشطوب عليه بقلم أو شرطة أو X.</span>
+            </div>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary btn-lg" id="btnConvertSingle" disabled>✨ تحويل المحاضرة الآن</button>
+          <button type="button" class="btn btn-danger" id="btnStopSingle" style="display:none;">⏹️ إيقاف</button>
+        </div>
+
+        <div class="progress-box" id="singleProgressBox">
+          <div class="progress-header">
+            <span id="singleProgressText">جاري التجهيز...</span>
+            <span id="singleProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="singleProgressBar"></div></div>
+          <div class="log-console" id="singleLog"></div>
+        </div>
+
+        <div class="results-box" id="singleResultsBox"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FULL BOOK ==================== -->
+    <section class="tab-pane" id="tab-book">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>📚 فحص وتحويل كتاب كامل (حتى 100+ ورقة PDF)</h2>
+        </div>
+
+        <div class="dropzone" id="bookDropzone">
+          <div class="dropzone-icon">📖</div>
+          <div class="dropzone-title">اسحب ملف الكتاب الكامل (PDF) هنا أو اضغط للاختيار</div>
+          <div class="dropzone-sub">مصمم لتحمل الكتب الكبيرة (100+ صفحة) واستخراج قائمة المحاضرات تلقائياً</div>
+          <input type="file" id="bookFileInput" accept="application/pdf,.pdf" hidden />
+          <div id="bookFileChip"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+          <button type="button" class="btn btn-teal" id="btnScanBook" disabled>🔍 فحص الكتاب واستخراج قائمة المحاضرات</button>
+          <button type="button" class="btn btn-outline" id="btnAddLectureManual" disabled>➕ إضافة محاضرة يدوياً</button>
+        </div>
+
+        <div class="progress-box" id="bookScanProgressBox">
+          <div class="progress-header">
+            <span id="bookScanProgressText">جاري فحص الكتاب...</span>
+            <span id="bookScanProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="bookScanProgressBar"></div></div>
+        </div>
+
+        <!-- Detected Lectures Editable List -->
+        <div id="bookLecturesSection" style="display:none; margin-top:16px;">
+          <div class="lectures-toolbar">
+            <div>
+              <strong style="color:var(--primary-dark);">قائمة المحاضرات المكتشفة</strong>
+              <span id="selectedLecturesCount" style="font-size:0.84rem; color:var(--muted); margin-right:8px;"></span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnSelectAllLectures">☑️ تحديد الكل</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnUnselectAllLectures">⬜ إلغاء التحديد</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddLectureRow">➕ إضافة محاضرة</button>
+            </div>
+          </div>
+
+          <div class="lectures-list" id="bookLecturesList"></div>
+
+          <label class="field-label">خيار حذف الملغي (المشطوب عليه)</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="bookCancelMode" value="none" checked />
+              <div>
+                <strong>تحويل الكل (بدون حذف)</strong>
+                <span>نقل حرفي 100% لجميع صفحات المحاضرات المحددة.</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="bookCancelMode" value="digital" />
+              <div>
+                <strong>فحص النص والشطب الرقمي (Annotations)</strong>
+                <span>حذف النصوص المشطوبة رقمياً في ملف الـ PDF فقط.</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="bookCancelMode" value="vision" />
+              <div>
+                <strong>حذف الملغي بالفحص البصري (Gemini Vision)</strong>
+                <span>يفحص صورة الصفحة + النص لإزالة المشطوب بقلم/شرطة/X.</span>
+              </div>
+            </label>
+          </div>
+
+          <label class="field-label">طريقة إخراج الملفات</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="bookOutputMode" value="separate" checked />
+              <div>
+                <strong>ملف مستقل لكل محاضرة</strong>
+                <span>يصدر ملف HTML/PDF منفصل لكل محاضرة مختارة.</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="bookOutputMode" value="merged" />
+              <div>
+                <strong>ملف واحد مدمج (مع فهرس)</strong>
+                <span>يدمج كل المحاضرات المختارة في ملف واحد منسق مع فهرس وفواصل صفحات.</span>
+              </div>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary btn-lg" id="btnConvertBook">🚀 تحويل المحاضرات المحددة</button>
+            <button type="button" class="btn btn-danger" id="btnStopBook" style="display:none;">⏹️ إيقاف</button>
+          </div>
+        </div>
+
+        <div class="progress-box" id="bookConvertProgressBox">
+          <div class="progress-header">
+            <span id="bookConvertProgressText">جاري التحويل...</span>
+            <span id="bookConvertProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="bookConvertProgressBar"></div></div>
+          <div class="log-console" id="bookConvertLog"></div>
+        </div>
+
+        <div class="results-box" id="bookResultsBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive HTML Preview Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal-card modal-preview">
+      <div class="modal-preview-bar">
+        <strong id="previewModalTitle">معاينة الملف الناتج</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-teal btn-sm" id="btnPreviewDownloadHtml">⬇️ تحميل HTML</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnClosePreview">✕ إغلاق</button>
+        </div>
+      </div>
+      <iframe id="previewIframe" title="معاينة الملخص"></iframe>
+    </div>
+  </div>
+
+  <!-- Install Help Modal (iOS / Fallback) -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h2>📲 تثبيت التطبيق على جهازك</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseInstallModal">✕</button>
+      </div>
+      <p style="margin-top:0; font-size:0.92rem; color:var(--muted);">
+        يمكنك تثبيت <strong>محول المحاضرات والكتب الذكي</strong> بأيقونة مستقلة مثل التطبيقات الأصلية:
+      </p>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:0.88rem; margin-bottom:12px;">
+        <strong>📱 على الآيفون والآيباد (Safari):</strong><br/>
+        1. اضغط على زر <strong>المشاركة (Share ⬆️)</strong> أسفل المتصفح.<br/>
+        2. اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.
+      </div>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:0.88rem;">
+        <strong>💻 على الكمبيوتر والأندرويد (Chrome / Edge):</strong><br/>
+        اضغط على أيقونة <strong>التثبيت ⊕</strong> في شريط العنوان أو افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت التطبيق»</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
