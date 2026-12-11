@@ -1,15 +1,15 @@
 {
   "name": "محول المحاضرات والكتب الذكي",
   "short_name": "محول المحاضرات",
-  "description": "تطبيق ذكي لتحويل محاضرات وكتب PDF إلى ملخصات ثنائية اللغة (English + فصحى + عامية مصرية) قابلة للطباعة A4 والتحميل كـ PDF",
+  "description": "تعداد مرتب سطر تحت سطر • طباعة A4 بدون هدر ورق • حذف الملغي من الكتب • نقل حرفي 100%",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
-  "theme_color": "#312e81",
-  "background_color": "#f8fafc",
+  "theme_color": "#0f4c81",
+  "background_color": "#f1f5f9",
   "categories": ["education", "productivity", "utilities"],
   "icons": [
     {

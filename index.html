@@ -1,313 +1,1519 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#312e81" />
-  <meta name="description" content="محول المحاضرات والكتب الذكي — تحويل محاضرات وكتب PDF إلى ملخصات ثنائية اللغة (English + فصحى + عامية مصرية) قابلة للطباعة A4 والتحميل كـ PDF" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="محول المحاضرات" />
-  <title>محول المحاضرات والكتب الذكي</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f4c81">
+    <meta name="description" content="محول المحاضرات والكتب الذكي — تعداد مرتب سطر تحت سطر • طباعة A4 بدون هدر ورق • حذف الملغي من الكتب">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="محول المحاضرات">
+    <title>محول المحاضرات والكتب الذكي — النسخة النهائية</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --secondary: #1b6ca8;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 18px 14px;
+            color: #1e293b;
+        }
+        .app-card {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 24px 26px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+        .pwa-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .pwa-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .pwa-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(15, 76, 129, 0.2);
+        }
+        .pwa-brand-text {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .pwa-install-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+            transition: transform 0.15s ease;
+        }
+        .pwa-install-btn:active { transform: translateY(1px); }
+        .pwa-install-btn.installed {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1.5px solid #a7f3d0;
+            box-shadow: none;
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin: 0 0 6px 0;
+            font-size: 1.5rem;
+            line-height: 1.35;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.88rem;
+            margin: 0 0 16px 0;
+        }
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+            background: #e2e8f0;
+            padding: 6px;
+            border-radius: 14px;
+        }
+        .mode-tab {
+            padding: 12px 14px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+            background: transparent;
+            color: #334155;
+            transition: all 0.2s;
+        }
+        .mode-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(15, 76, 129, 0.22);
+        }
+        .step-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-right: 5px solid var(--secondary);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        label {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 6px;
+            color: var(--primary);
+            font-size: 0.93rem;
+        }
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 9px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.94rem;
+            margin-bottom: 8px;
+            background: #fff;
+            color: #0f172a;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--secondary); }
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .input-with-btn input { flex: 1; min-width: 180px; margin-bottom: 0; direction: ltr; text-align: left; }
+        .icon-btn {
+            padding: 0 13px;
+            border: 2px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.86rem;
+            color: #334155;
+            white-space: nowrap;
+            min-height: 44px;
+        }
+        .icon-btn.save-key-btn { background: #059669; border-color: #059669; color: #fff; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 640px) {
+            .row-2, .mode-tabs { grid-template-columns: 1fr; }
+            .app-card { padding: 16px 14px; }
+        }
+        input[type="file"] { background: #f0f9ff; border-style: dashed; cursor: pointer; }
+        .hint { font-size: 0.82rem; color: #64748b; margin-top: -2px; margin-bottom: 8px; line-height: 1.5; }
+        .checkbox-card {
+            display: flex; align-items: flex-start; gap: 10px;
+            background: #fffbeb; border: 1px solid #fde68a;
+            padding: 11px 13px; border-radius: 10px; margin: 8px 0; cursor: pointer;
+        }
+        .checkbox-card input { width: 19px; height: 19px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
+        .checkbox-card span { font-size: 0.88rem; font-weight: 700; color: #78350f; line-height: 1.45; }
+        .checkbox-card small { display: block; font-weight: 400; color: #92400e; }
+        .actions-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            flex: 1; min-width: 200px; padding: 13px 16px; border: none; border-radius: 12px;
+            font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1.02rem; cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.22);
+        }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+        .btn-stop { flex: 0 0 auto; min-width: 170px; background: linear-gradient(135deg, #b91c1c, #dc2626); display: none; }
+        .btn-success { background: linear-gradient(135deg, #047857, #059669); }
+        .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--secondary); box-shadow: none; padding: 8px 12px; font-size: 0.86rem; min-width: auto; flex: 0 0 auto; }
+        .status-area { margin-top: 18px; padding: 15px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; display: none; font-weight: 600; text-align: center; }
+        .status-sub { margin-top: 6px; font-size: 0.82rem; color: #047857; font-weight: 400; direction: ltr; }
+        .error-box { margin-top: 15px; padding: 14px 16px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; display: none; font-weight: 700; text-align: right; white-space: pre-wrap; }
+        .progress-bar { width: 100%; height: 12px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.3s ease; }
+        .preview-container { margin-top: 16px; display: none; }
+        .badge-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+        .badge { background: #e0f2fe; color: #0369a1; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+        .lectures-panel { display: none; margin-top: 16px; background: #f8fafc; border: 2px solid #bfdbfe; border-radius: 14px; padding: 16px; }
+        .lectures-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .lectures-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding-left: 4px; margin-bottom: 14px; }
+        .lecture-item { display: grid; grid-template-columns: 28px 1fr 90px 90px 36px; gap: 8px; align-items: center; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; }
+        @media (max-width: 640px) { .lecture-item { grid-template-columns: 28px 1fr; } }
+        .lecture-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+        .lecture-item input[type="text"], .lecture-item input[type="number"] { margin-bottom: 0; padding: 6px 8px; font-size: 0.86rem; }
+        .remove-lec-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 7px; height: 34px; cursor: pointer; font-weight: 800; }
+        .done-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .done-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #f0fdf4; border: 1px solid #86efac; padding: 10px 14px; border-radius: 10px; flex-wrap: wrap; }
+        .done-item span { font-weight: 700; color: #065f46; font-size: 0.92rem; }
+        .done-item button { padding: 7px 14px; border: none; border-radius: 8px; background: #059669; color: #fff; font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer; }
+        .hidden { display: none !important; }
+
+        /* Install Help Modal */
+        .install-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 2000;
+        }
+        .install-modal-backdrop.open { display: flex; }
+        .install-modal-card {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        .install-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .install-modal-head h3 { margin: 0; color: var(--primary); font-size: 1.08rem; }
+        .install-step-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 0.88rem;
+            margin-bottom: 10px;
+            line-height: 1.65;
+        }
+    </style>
 </head>
 <body>
-  <!-- Top Header -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img src="./icons/icon-192.png" alt="شعار التطبيق" class="brand-icon" />
-        <div>
-          <h1>محول المحاضرات والكتب الذكي</h1>
-          <p>نقل حرفي 100% (English + فصحى + عامية مصرية) للطباعة A4 وPDF</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="btn btn-keys" id="btnToggleKeys">
-          <span class="key-dot" id="keyStatusDot"></span>
-          <span>🔑 مفاتيح API</span>
-        </button>
-        <button type="button" class="btn btn-install" id="btnInstallApp">
-          <span>📲</span>
-          <span id="installBtnLabel">تثبيت التطبيق</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <main class="container">
-    <!-- API Keys Settings Panel (Stored ONLY in localStorage) -->
-    <section class="panel keys-panel" id="keysPanel">
-      <div class="panel-head">
-        <h2>🔑 إعدادات مفاتيح الذكاء الاصطناعي (Gemini &amp; Groq)</h2>
-        <button type="button" class="btn btn-outline btn-sm" id="btnCloseKeys">إخفاء</button>
-      </div>
-      <div class="keys-grid">
-        <div>
-          <label class="field-label" for="geminiKeysInput">مفاتيح Google Gemini (يدعم مفاتيح AQ. الجديدة وAIza)</label>
-          <textarea id="geminiKeysInput" class="input keys-textarea" placeholder="AQ.xxxxxxxxxxxx&#10;AIzaSyxxxxxxxxxx (مفتاح في كل سطر للتبديل التلقائي)"></textarea>
-          <div class="field-hint">تُرسل عبر هيدر <code>x-goog-api-key</code> مع اكتشاف تلقائي لأحدث الموديلات المجانية (مثل gemini-3.8-flash و gemini-3.5-flash-lite).</div>
+<div class="app-card">
+    <div class="pwa-top-bar">
+        <div class="pwa-brand">
+            <img src="./icons/icon-192.png" alt="أيقونة التطبيق">
+            <span class="pwa-brand-text">تطبيق محول المحاضرات الذكي (PWA)</span>
         </div>
-        <div>
-          <label class="field-label" for="groqKeysInput">مفاتيح Groq (اختياري — للتبديل التلقائي والسرعة)</label>
-          <textarea id="groqKeysInput" class="input keys-textarea" placeholder="gsk_xxxxxxxxxxxx&#10;gsk_yyyyyyyyyyyy (مفتاح في كل سطر)"></textarea>
-          <div class="field-hint">اكتشاف تلقائي لموديلات Groq المجانية مثل <code>openai/gpt-oss-120b</code> و<code>qwen</code> و<code>llama-3.3</code>.</div>
-        </div>
-      </div>
-      <div class="keys-actions">
-        <button type="button" class="btn btn-primary" id="btnSaveKeys">💾 حفظ المفاتيح</button>
-        <button type="button" class="btn btn-teal" id="btnDiscoverModels">⚡ فحص واكتشاف الموديلات الشغالة</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnClearKeys">🗑️ مسح المفاتيح</button>
-      </div>
-      <div class="models-badges" id="discoveredModelsBox"></div>
-      <div class="privacy-note">
-        🔒 <strong>خصوصية كاملة:</strong> لا توجد أي مفاتيح API داخل الكود المصدري. مفاتيحك تُحفظ في <code>localStorage</code> على جهازك فقط وتُرسل مباشرة من متصفحك إلى خوادم Gemini / Groq.
-      </div>
-    </section>
-
-    <!-- Mode Switcher Tabs -->
-    <div class="tabs-bar" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">
-        <div class="tab-icon">📄</div>
-        <div>
-          <span class="tab-title">وضع المحاضرة الواحدة (PDF)</span>
-          <span class="tab-desc">رفع محاضرة واحدة وتحويلها فوراً لملف HTML قابل للطباعة A4 وتحميل PDF</span>
-        </div>
-      </button>
-      <button type="button" class="tab-btn" data-tab="book" role="tab" aria-selected="false">
-        <div class="tab-icon">📚</div>
-        <div>
-          <span class="tab-title">وضع الكتاب الكامل (حتى 100+ ورقة PDF)</span>
-          <span class="tab-desc">فحص الفهرس وعناوين الصفحات، اختيار المحاضرات، حذف الملغي، وتحويل مستقل أو مدمج</span>
-        </div>
-      </button>
+        <button type="button" class="pwa-install-btn" id="installAppBtn">📲 تثبيت التطبيق</button>
     </div>
 
-    <!-- ==================== TAB 1: SINGLE LECTURE ==================== -->
-    <section class="tab-pane active" id="tab-single">
-      <div class="panel">
-        <div class="panel-head">
-          <h2>📄 تحويل محاضرة واحدة (PDF)</h2>
-        </div>
-
-        <div class="dropzone" id="singleDropzone">
-          <div class="dropzone-icon">📤</div>
-          <div class="dropzone-title">اسحب ملف المحاضرة (PDF) هنا أو اضغط للاختيار</div>
-          <div class="dropzone-sub">يدعم جميع ملفات المحاضرات والشرائح (Slides) النصية والمصوّرة</div>
-          <input type="file" id="singleFileInput" accept="application/pdf,.pdf" hidden />
-          <div id="singleFileChip"></div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label class="field-label" for="singleTitle">اسم المحاضرة</label>
-            <input type="text" id="singleTitle" class="input" placeholder="مثال: Lecture 1 - Cardiovascular Physiology" />
-          </div>
-          <div>
-            <label class="field-label" for="singleStartPage">من صفحة</label>
-            <input type="number" id="singleStartPage" class="input" min="1" value="1" />
-          </div>
-          <div>
-            <label class="field-label" for="singleEndPage">إلى صفحة</label>
-            <input type="number" id="singleEndPage" class="input" min="1" value="1" />
-          </div>
-        </div>
-
-        <label class="field-label">خيار حذف الملغي (المشطوب عليه)</label>
-        <div class="radio-cards">
-          <label class="radio-card">
-            <input type="radio" name="singleCancelMode" value="none" checked />
-            <div>
-              <strong>تحويل الكل (بدون حذف)</strong>
-              <span>نقل حرفي 100% لجميع النصوص والبنود بدون استثناء.</span>
-            </div>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="singleCancelMode" value="digital" />
-            <div>
-              <strong>فحص النص والشطب الرقمي فقط</strong>
-              <span>يحذف النصوص المشطوبة بـ PDF Annotations (StrikeOut/Line/Redact).</span>
-            </div>
-          </label>
-          <label class="radio-card">
-            <input type="radio" name="singleCancelMode" value="vision" />
-            <div>
-              <strong>حذف الملغي بالفحص البصري (Gemini Vision)</strong>
-              <span>يفحص صورة كل صفحة + النص لحذف المشطوب عليه بقلم أو شرطة أو X.</span>
-            </div>
-          </label>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn btn-primary btn-lg" id="btnConvertSingle" disabled>✨ تحويل المحاضرة الآن</button>
-          <button type="button" class="btn btn-danger" id="btnStopSingle" style="display:none;">⏹️ إيقاف</button>
-        </div>
-
-        <div class="progress-box" id="singleProgressBox">
-          <div class="progress-header">
-            <span id="singleProgressText">جاري التجهيز...</span>
-            <span id="singleProgressPct">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-bar" id="singleProgressBar"></div></div>
-          <div class="log-console" id="singleLog"></div>
-        </div>
-
-        <div class="results-box" id="singleResultsBox"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: FULL BOOK ==================== -->
-    <section class="tab-pane" id="tab-book">
-      <div class="panel">
-        <div class="panel-head">
-          <h2>📚 فحص وتحويل كتاب كامل (حتى 100+ ورقة PDF)</h2>
-        </div>
-
-        <div class="dropzone" id="bookDropzone">
-          <div class="dropzone-icon">📖</div>
-          <div class="dropzone-title">اسحب ملف الكتاب الكامل (PDF) هنا أو اضغط للاختيار</div>
-          <div class="dropzone-sub">مصمم لتحمل الكتب الكبيرة (100+ صفحة) واستخراج قائمة المحاضرات تلقائياً</div>
-          <input type="file" id="bookFileInput" accept="application/pdf,.pdf" hidden />
-          <div id="bookFileChip"></div>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-          <button type="button" class="btn btn-teal" id="btnScanBook" disabled>🔍 فحص الكتاب واستخراج قائمة المحاضرات</button>
-          <button type="button" class="btn btn-outline" id="btnAddLectureManual" disabled>➕ إضافة محاضرة يدوياً</button>
-        </div>
-
-        <div class="progress-box" id="bookScanProgressBox">
-          <div class="progress-header">
-            <span id="bookScanProgressText">جاري فحص الكتاب...</span>
-            <span id="bookScanProgressPct">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-bar" id="bookScanProgressBar"></div></div>
-        </div>
-
-        <!-- Detected Lectures Editable List -->
-        <div id="bookLecturesSection" style="display:none; margin-top:16px;">
-          <div class="lectures-toolbar">
-            <div>
-              <strong style="color:var(--primary-dark);">قائمة المحاضرات المكتشفة</strong>
-              <span id="selectedLecturesCount" style="font-size:0.84rem; color:var(--muted); margin-right:8px;"></span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" id="btnSelectAllLectures">☑️ تحديد الكل</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnUnselectAllLectures">⬜ إلغاء التحديد</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnAddLectureRow">➕ إضافة محاضرة</button>
-            </div>
-          </div>
-
-          <div class="lectures-list" id="bookLecturesList"></div>
-
-          <label class="field-label">خيار حذف الملغي (المشطوب عليه)</label>
-          <div class="radio-cards">
-            <label class="radio-card">
-              <input type="radio" name="bookCancelMode" value="none" checked />
-              <div>
-                <strong>تحويل الكل (بدون حذف)</strong>
-                <span>نقل حرفي 100% لجميع صفحات المحاضرات المحددة.</span>
-              </div>
-            </label>
-            <label class="radio-card">
-              <input type="radio" name="bookCancelMode" value="digital" />
-              <div>
-                <strong>فحص النص والشطب الرقمي (Annotations)</strong>
-                <span>حذف النصوص المشطوبة رقمياً في ملف الـ PDF فقط.</span>
-              </div>
-            </label>
-            <label class="radio-card">
-              <input type="radio" name="bookCancelMode" value="vision" />
-              <div>
-                <strong>حذف الملغي بالفحص البصري (Gemini Vision)</strong>
-                <span>يفحص صورة الصفحة + النص لإزالة المشطوب بقلم/شرطة/X.</span>
-              </div>
-            </label>
-          </div>
-
-          <label class="field-label">طريقة إخراج الملفات</label>
-          <div class="radio-cards">
-            <label class="radio-card">
-              <input type="radio" name="bookOutputMode" value="separate" checked />
-              <div>
-                <strong>ملف مستقل لكل محاضرة</strong>
-                <span>يصدر ملف HTML/PDF منفصل لكل محاضرة مختارة.</span>
-              </div>
-            </label>
-            <label class="radio-card">
-              <input type="radio" name="bookOutputMode" value="merged" />
-              <div>
-                <strong>ملف واحد مدمج (مع فهرس)</strong>
-                <span>يدمج كل المحاضرات المختارة في ملف واحد منسق مع فهرس وفواصل صفحات.</span>
-              </div>
-            </label>
-          </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn btn-primary btn-lg" id="btnConvertBook">🚀 تحويل المحاضرات المحددة</button>
-            <button type="button" class="btn btn-danger" id="btnStopBook" style="display:none;">⏹️ إيقاف</button>
-          </div>
-        </div>
-
-        <div class="progress-box" id="bookConvertProgressBox">
-          <div class="progress-header">
-            <span id="bookConvertProgressText">جاري التحويل...</span>
-            <span id="bookConvertProgressPct">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-bar" id="bookConvertProgressBar"></div></div>
-          <div class="log-console" id="bookConvertLog"></div>
-        </div>
-
-        <div class="results-box" id="bookResultsBox"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Interactive HTML Preview Modal -->
-  <div class="modal-backdrop" id="previewModal">
-    <div class="modal-card modal-preview">
-      <div class="modal-preview-bar">
-        <strong id="previewModalTitle">معاينة الملف الناتج</strong>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-teal btn-sm" id="btnPreviewDownloadHtml">⬇️ تحميل HTML</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnClosePreview">✕ إغلاق</button>
-        </div>
-      </div>
-      <iframe id="previewIframe" title="معاينة الملخص"></iframe>
+    <h1>⚡ محول المحاضرات والكتب الذكي</h1>
+    <p class="subtitle">تعداد مرتب سطر تحت سطر • طباعة A4 بدون هدر ورق • حذف الملغي من الكتب</p>
+    <div class="badge-list">
+        <span class="badge">📋 أرقام ونقاط مرتبة</span>
+        <span class="badge">🖨️ طباعة A4 متوازنة</span>
+        <span class="badge">📚 تقسيم الكتاب + حذف الملغي</span>
+        <span class="badge">📝 نقل حرفي 100%</span>
     </div>
-  </div>
 
-  <!-- Install Help Modal (iOS / Fallback) -->
-  <div class="modal-backdrop" id="installModal">
-    <div class="modal-card">
-      <div class="panel-head">
-        <h2>📲 تثبيت التطبيق على جهازك</h2>
-        <button type="button" class="btn btn-outline btn-sm" id="btnCloseInstallModal">✕</button>
-      </div>
-      <p style="margin-top:0; font-size:0.92rem; color:var(--muted);">
-        يمكنك تثبيت <strong>محول المحاضرات والكتب الذكي</strong> بأيقونة مستقلة مثل التطبيقات الأصلية:
-      </p>
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:0.88rem; margin-bottom:12px;">
-        <strong>📱 على الآيفون والآيباد (Safari):</strong><br/>
-        1. اضغط على زر <strong>المشاركة (Share ⬆️)</strong> أسفل المتصفح.<br/>
-        2. اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.
-      </div>
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; font-size:0.88rem;">
-        <strong>💻 على الكمبيوتر والأندرويد (Chrome / Edge):</strong><br/>
-        اضغط على أيقونة <strong>التثبيت ⊕</strong> في شريط العنوان أو افتح قائمة المتصفح (⋮) واختر <strong>«تثبيت التطبيق»</strong>.
-      </div>
+    <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabSingleBtn" onclick="switchMode('single')">📄 وضع المحاضرة الواحدة</button>
+        <button type="button" class="mode-tab" id="tabBookBtn" onclick="switchMode('book')">📚 وضع الكتاب الكامل (100+ ورقة)</button>
     </div>
-  </div>
 
-  <div class="toast" id="toast"></div>
+    <div class="step-box">
+        <label for="apiKey">1. مفاتيح الذكاء الاصطناعي (Gemini AQ./AIza و Groq gsk_ — تُحفظ على جهازك فقط):</label>
+        <div class="input-with-btn">
+            <input type="password" id="apiKey" placeholder="الصق مفاتيحك هنا مفصولة بفاصلة (مثال: AQ.xxx, gsk_xxx)">
+            <button type="button" class="icon-btn" id="toggleKeyBtn">👁️ إظهار</button>
+            <button type="button" class="icon-btn save-key-btn" id="saveKeysBtn">💾 حفظ</button>
+        </div>
+        <div class="hint" id="keysStatusHint">🔒 الصق مفاتيحك واضغط «💾 حفظ» ليتم حفظها في متصفحك فقط (localStorage) بدون رفعها على GitHub.</div>
+    </div>
 
-  <script type="module" src="./js/app.js"></script>
+    <!-- وضع المحاضرة الواحدة -->
+    <div id="singleModePanel">
+        <div class="step-box">
+            <div class="row-2">
+                <div>
+                    <label for="lectureTitle">2. عنوان المحاضرة (اختياري):</label>
+                    <input type="text" id="lectureTitle" placeholder="مثال: تغيرات الشيخوخة">
+                </div>
+                <div>
+                    <label for="customIntro">اسم الجروب / الدعاء (أو يُستخرج تلقائياً):</label>
+                    <input type="text" id="customIntro" placeholder="اختياري: يظهر في جنب الهيدر">
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div>
+                    <label for="chunkSizeSelect">عدد الصفحات في كل دفعة:</label>
+                    <select id="chunkSizeSelect">
+                        <option value="2" selected>كل صفحتين معاً (موصى به: بدون اختصار)</option>
+                        <option value="1">صفحة واحدة في كل مرة (أقصى دقة)</option>
+                        <option value="3">كل 3 صفحات معاً (سلايدات خفيفة)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="defaultLayoutSelect">نظام الأعمدة في الملف الناتج:</label>
+                    <select id="defaultLayoutSelect">
+                        <option value="2" selected>عمودين (أفضل استغلال للورق والطباعة)</option>
+                        <option value="1">عمود واحد (عريض ومريح جداً للقراءة)</option>
+                        <option value="3">3 أعمدة (أقصى ضغط للورق)</option>
+                    </select>
+                </div>
+            </div>
+
+            <label class="checkbox-card">
+                <input type="checkbox" id="singleVisionCheck">
+                <span>
+                    ✂️ المحاضرة فيها كلام ملغي متشطب عليه بشرطة/قلم (فحص بالصورة)
+                    <small>لو فعّلتها، البرنامج هيبص على صورة كل صفحة ويشيل أي سطر مشطوب عليه قبل التحويل.</small>
+                </span>
+            </label>
+
+            <label for="pdfFile" style="margin-top: 8px;">3. اختر ملف المحاضرة (PDF):</label>
+            <input type="file" id="pdfFile" accept="application/pdf">
+            <div class="hint" id="fileInfoHint">لم يتم اختيار ملف بعد.</div>
+        </div>
+
+        <div class="actions-row">
+            <button type="button" class="btn" id="convertBtn">🚀 تحويل المحاضرة بالكامل بدون اختصار</button>
+            <button type="button" class="btn btn-stop" id="stopBtn">⏹️ إيقاف وحفظ ما تم</button>
+        </div>
+    </div>
+
+    <!-- وضع الكتاب الكامل -->
+    <div id="bookModePanel" class="hidden">
+        <div class="step-box">
+            <div class="row-2">
+                <div>
+                    <label for="bookIntro">اسم الجروب / الدعاء (يظهر في كل المحاضرات):</label>
+                    <input type="text" id="bookIntro" placeholder="اختياري: يظهر في جنب الهيدر">
+                </div>
+                <div>
+                    <label for="bookLayoutSelect">نظام الأعمدة في ملفات المحاضرات:</label>
+                    <select id="bookLayoutSelect">
+                        <option value="2" selected>عمودين (أفضل استغلال للورق والطباعة)</option>
+                        <option value="1">عمود واحد (عريض ومريح جداً للقراءة)</option>
+                        <option value="3">3 أعمدة (أقصى ضغط للورق)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div>
+                    <label for="bookRemoveMode">طريقة اكتشاف وحذف الملغي (المشطوب عليه):</label>
+                    <select id="bookRemoveMode">
+                        <option value="vision" selected>👁️ فحص بصري بالصورة + النص (موصى به للشخبطة والشرط — أدق 100%)</option>
+                        <option value="text_annot">⚡ فحص النص والشطب الرقمي فقط (أسرع — يبدل بين المفاتيح)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="bookOutputMode">طريقة إخراج المحاضرات المختارة:</label>
+                    <select id="bookOutputMode">
+                        <option value="separate" selected>📂 ملف HTML مستقل لكل محاضرة (موصى به)</option>
+                        <option value="merged">📘 دمج المحاضرات المختارة في ملف واحد</option>
+                    </select>
+                </div>
+            </div>
+
+            <label for="bookPdfFile" style="margin-top: 6px;">2. اختر ملف الكتاب الكامل (PDF — حتى 100+ ورقة):</label>
+            <input type="file" id="bookPdfFile" accept="application/pdf">
+            <div class="hint" id="bookFileInfoHint">لم يتم اختيار كتاب بعد.</div>
+
+            <div class="actions-row" style="margin-top: 10px;">
+                <button type="button" class="btn" id="scanBookBtn">🔍 فحص الكتاب واستخراج قائمة المحاضرات</button>
+            </div>
+        </div>
+
+        <div class="lectures-panel" id="lecturesPanel">
+            <div class="lectures-header">
+                <strong style="color: var(--primary); font-size: 1rem;" id="lecturesCountTitle">📑 المحاضرات المستخرجة من الكتاب:</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="toggleAllLectures(true)">✅ تحديد الكل</button>
+                    <button type="button" class="btn btn-outline" onclick="toggleAllLectures(false)">⬜ إلغاء الكل</button>
+                    <button type="button" class="btn btn-outline" onclick="addManualLectureRow()">➕ إضافة محاضرة يدوياً</button>
+                </div>
+            </div>
+            <div class="hint">علم صح ✅ على المحاضرات اللي عايز تحولها فقط. تقدر تعدل الاسم أو أرقام الصفحات قبل البدء.</div>
+            <div class="lectures-list" id="lecturesList"></div>
+
+            <div class="actions-row">
+                <button type="button" class="btn btn-success" id="convertSelectedBtn">🚀 تحويل المحاضرات المختارة (وحذف الملغي)</button>
+                <button type="button" class="btn btn-stop" id="stopBookBtn">⏹️ إيقاف وحفظ ما تم</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-area" id="statusArea">
+        <div id="statusText">جاري القراءة...</div>
+        <div id="statusSub" class="status-sub"></div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="preview-container" id="downloadSection">
+        <button type="button" class="btn btn-success" id="manualDownloadBtn">📥 تحميل ملف المحاضرة النهائي</button>
+    </div>
+
+    <div class="done-list" id="doneLecturesList"></div>
+</div>
+
+<!-- Install Help Modal -->
+<div class="install-modal-backdrop" id="installHelpModal">
+    <div class="install-modal-card">
+        <div class="install-modal-head">
+            <h3>📲 تثبيت التطبيق على جهازك</h3>
+            <button type="button" class="icon-btn" id="closeInstallModalBtn" style="min-height:34px;padding:0 10px;">✕</button>
+        </div>
+        <div class="install-step-box">
+            <strong>📱 على الآيفون والآيباد (Safari):</strong><br>
+            1. اضغط على زر <strong>المشاركة (Share ⬆️)</strong> أسفل الشاشة.<br>
+            2. اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> ثم اضغط <strong>إضافة</strong>.
+        </div>
+        <div class="install-step-box" style="margin-bottom:0;">
+            <strong>💻 على الأندرويد والكمبيوتر (Chrome / Edge):</strong><br>
+            اضغط على أيقونة <strong>التثبيت ⊕</strong> في شريط العنوان أعلى المتصفح، أو افتح القائمة (⋮) واختر <strong>«تثبيت التطبيق»</strong>.
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ==================== PWA Registration & Install Button ==================== */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installHelpModal = document.getElementById('installHelpModal');
+    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
+
+    const isRunningStandalone = () =>
+        window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isRunningStandalone()) {
+        installAppBtn.classList.add('installed');
+        installAppBtn.textContent = '✅ التطبيق مثبّت';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installAppBtn.classList.remove('installed');
+        installAppBtn.textContent = '📲 تثبيت التطبيق';
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installAppBtn.classList.add('installed');
+        installAppBtn.textContent = '✅ التطبيق مثبّت';
+    });
+
+    installAppBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            return;
+        }
+        if (isRunningStandalone()) return;
+        installHelpModal.classList.add('open');
+    });
+
+    closeInstallModalBtn.addEventListener('click', () => installHelpModal.classList.remove('open'));
+    installHelpModal.addEventListener('click', (e) => {
+        if (e.target === installHelpModal) installHelpModal.classList.remove('open');
+    });
+
+    /* ==================== PDF.js & Core Converter Logic ==================== */
+    if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // No hardcoded API keys in public repo — keys are saved locally in user's browser (localStorage)
+    const DEFAULT_API_KEYS = [];
+
+    const PREFERRED_GEMINI_MODELS = [
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-flash-latest',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite'
+    ];
+
+    const PREFERRED_GROQ_MODELS = [
+        'openai/gpt-oss-120b',
+        'qwen/qwen3.8-27b',
+        'qwen/qwen3.6-27b',
+        'openai/gpt-oss-20b',
+        'llama-3.3-70b-versatile'
+    ];
+
+    const OPENROUTER_MODELS = [
+        'meta-llama/llama-3.3-70b-instruct:free',
+        'google/gemini-2.0-flash-exp:free'
+    ];
+
+    let currentMode = 'single';
+    let currentKeyIndex = 0;
+    let lastGeneratedBlobUrl = null;
+    let lastGeneratedFileName = 'lecture.html';
+    let stopRequested = false;
+    const discoveredModelsCache = new Map();
+
+    let loadedBookPdf = null;
+    let loadedBookTotalPages = 0;
+    let loadedBookFile = null;
+    let detectedLectures = [];
+
+    const apiKeyInput = document.getElementById('apiKey');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const saveKeysBtn = document.getElementById('saveKeysBtn');
+    const keysStatusHint = document.getElementById('keysStatusHint');
+    const pdfFileInput = document.getElementById('pdfFile');
+    const fileInfoHint = document.getElementById('fileInfoHint');
+    const bookPdfFileInput = document.getElementById('bookPdfFile');
+    const bookFileInfoHint = document.getElementById('bookFileInfoHint');
+    const convertBtn = document.getElementById('convertBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const scanBookBtn = document.getElementById('scanBookBtn');
+    const convertSelectedBtn = document.getElementById('convertSelectedBtn');
+    const stopBookBtn = document.getElementById('stopBookBtn');
+    const lecturesPanel = document.getElementById('lecturesPanel');
+    const lecturesListEl = document.getElementById('lecturesList');
+    const lecturesCountTitle = document.getElementById('lecturesCountTitle');
+    const doneLecturesList = document.getElementById('doneLecturesList');
+    const statusArea = document.getElementById('statusArea');
+    const statusText = document.getElementById('statusText');
+    const statusSub = document.getElementById('statusSub');
+    const progressFill = document.getElementById('progressFill');
+    const errorBox = document.getElementById('errorBox');
+    const downloadSection = document.getElementById('downloadSection');
+    const manualDownloadBtn = document.getElementById('manualDownloadBtn');
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById('tabSingleBtn').classList.toggle('active', mode === 'single');
+        document.getElementById('tabBookBtn').classList.toggle('active', mode === 'book');
+        document.getElementById('singleModePanel').classList.toggle('hidden', mode !== 'single');
+        document.getElementById('bookModePanel').classList.toggle('hidden', mode !== 'book');
+        errorBox.style.display = 'none';
+    }
+
+    function getApiKeysList() {
+        const parsed = apiKeyInput.value.trim()
+            .split(/[\s,،\n\r]+/)
+            .map(k => k.trim())
+            .filter(Boolean);
+        return parsed.length > 0 ? parsed : DEFAULT_API_KEYS;
+    }
+
+    function updateKeysHint() {
+        const list = getApiKeysList();
+        if (list.length > 0) {
+            keysStatusHint.textContent = `✅ جاهز للتشغيل بعدد (${list.length}) مفتاح API محفوظ على جهازك فقط.`;
+            keysStatusHint.style.color = '#047857';
+        } else {
+            keysStatusHint.textContent = '⚠️ لم يتم حفظ مفاتيح بعد — الصق مفاتيحك (Gemini / Groq) واضغط «💾 حفظ».';
+            keysStatusHint.style.color = '#b45309';
+        }
+    }
+
+    function detectProvider(key) {
+        if (key.startsWith('gsk_')) return 'groq';
+        if (key.startsWith('sk-or-')) return 'openrouter';
+        return 'gemini';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        try {
+            const savedKeys = localStorage.getItem('ai_lecture_api_keys_v5');
+            if (savedKeys && savedKeys.trim()) {
+                apiKeyInput.value = savedKeys;
+            }
+        } catch (e) {}
+        updateKeysHint();
+    });
+
+    saveKeysBtn.addEventListener('click', () => {
+        const list = getApiKeysList();
+        try { localStorage.setItem('ai_lecture_api_keys_v5', list.join(', ')); } catch (e) {}
+        updateKeysHint();
+    });
+
+    toggleKeyBtn.addEventListener('click', () => {
+        const isPass = apiKeyInput.type === 'password';
+        apiKeyInput.type = isPass ? 'text' : 'password';
+        toggleKeyBtn.textContent = isPass ? '🙈 إخفاء' : '👁️ إظهار';
+    });
+
+    pdfFileInput.addEventListener('change', () => {
+        if (pdfFileInput.files.length > 0) {
+            const f = pdfFileInput.files[0];
+            fileInfoHint.textContent = `الملف المختار: ${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} ميجابايت)`;
+        } else {
+            fileInfoHint.textContent = 'لم يتم اختيار ملف بعد.';
+        }
+    });
+
+    bookPdfFileInput.addEventListener('change', () => {
+        lecturesPanel.style.display = 'none';
+        doneLecturesList.innerHTML = '';
+        loadedBookPdf = null;
+        if (bookPdfFileInput.files.length > 0) {
+            const f = bookPdfFileInput.files[0];
+            bookFileInfoHint.textContent = `الكتاب المختار: ${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} ميجابايت)`;
+        } else {
+            bookFileInfoHint.textContent = 'لم يتم اختيار كتاب بعد.';
+        }
+    });
+
+    function requestStop(btnEl) {
+        stopRequested = true;
+        btnEl.disabled = true;
+        btnEl.textContent = '⏳ جاري الإيقاف...';
+        statusText.textContent = '⏹️ جاري إنهاء الصفحة الحالية وحفظ كل ما تم إنجازه...';
+    }
+
+    stopBtn.addEventListener('click', () => requestStop(stopBtn));
+    stopBookBtn.addEventListener('click', () => requestStop(stopBookBtn));
+    convertBtn.addEventListener('click', processSingleLecture);
+    scanBookBtn.addEventListener('click', scanBookLectures);
+    convertSelectedBtn.addEventListener('click', processSelectedBookLectures);
+
+    function showError(msg) {
+        errorBox.style.display = 'block';
+        errorBox.textContent = '⚠️ تفاصيل الخطأ:\n' + msg;
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+    async function extractPageLinesClean(page) {
+        const textContent = await page.getTextContent();
+        if (!textContent || !Array.isArray(textContent.items)) return { text: '', removedCount: 0 };
+
+        let strikeRects = [];
+        try {
+            const annotations = await page.getAnnotations();
+            for (const ann of annotations) {
+                if (['StrikeOut', 'Ink', 'Line', 'Redact', 'PolyLine'].includes(ann.subtype) && Array.isArray(ann.rect) && ann.rect.length === 4) {
+                    const [x1, y1, x2, y2] = ann.rect;
+                    strikeRects.push([Math.min(x1, x2) - 2, Math.min(y1, y2) - 2, Math.max(x1, x2) + 2, Math.max(y1, y2) + 2]);
+                }
+            }
+        } catch (e) {}
+
+        const isStruckOut = (item) => {
+            if (!strikeRects.length || !item.transform) return false;
+            const tx = item.transform[4], ty = item.transform[5];
+            const w = item.width || 10, h = Math.abs(item.height || item.transform[3] || 10);
+            const cx = tx + w / 2, cy = ty + h / 2;
+            return strikeRects.some(([rx1, ry1, rx2, ry2]) => cx >= rx1 && cx <= rx2 && cy >= ry1 && cy <= ry2);
+        };
+
+        const lines = [];
+        let currentLine = [], lastY = null, removedCount = 0;
+
+        for (const item of textContent.items) {
+            const str = item.str;
+            if (!str && !item.hasEOL) continue;
+            if (str && str.trim() && isStruckOut(item)) { removedCount++; continue; }
+            const y = item.transform ? Math.round(item.transform[5]) : lastY;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+                if (currentLine.length > 0) { lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim()); currentLine = []; }
+            }
+            if (str && str.trim().length > 0) currentLine.push(str);
+            if (item.hasEOL) {
+                if (currentLine.length > 0) { lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim()); currentLine = []; }
+                lastY = null;
+            } else { lastY = y; }
+        }
+        if (currentLine.length > 0) lines.push(currentLine.join(' ').replace(/\s+/g, ' ').trim());
+        return { text: lines.filter(Boolean).join('\n'), removedCount };
+    }
+
+    async function renderPageToBase64Jpeg(page, scale = 1.35) {
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        canvas.width = 0; canvas.height = 0;
+        return dataUrl.split(',')[1];
+    }
+
+    async function discoverModelsForKey(key) {
+        const provider = detectProvider(key);
+        if (discoveredModelsCache.has(provider)) return discoveredModelsCache.get(provider);
+
+        if (provider === 'gemini') {
+            try {
+                const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', { headers: { 'x-goog-api-key': key } });
+                const data = await res.json();
+                if (res.ok && Array.isArray(data.models)) {
+                    const available = data.models
+                        .filter(m => m.supportedGenerationMethods?.includes('generateContent') && !m.name.includes('embedding') && !m.name.includes('imagen') && !m.name.includes('tts') && !m.name.includes('audio') && !m.name.includes('live'))
+                        .map(m => m.name.replace('models/', ''));
+                    const ordered = [];
+                    for (const pref of PREFERRED_GEMINI_MODELS) {
+                        const match = available.find(a => a === pref || a.startsWith(pref));
+                        if (match && !ordered.includes(match)) ordered.push(match);
+                    }
+                    for (const a of available) { if (a.includes('flash') && !ordered.includes(a)) ordered.push(a); }
+                    if (ordered.length > 0) { discoveredModelsCache.set(provider, ordered.slice(0, 5)); return discoveredModelsCache.get(provider); }
+                }
+            } catch (e) {}
+            return PREFERRED_GEMINI_MODELS;
+        }
+
+        if (provider === 'groq') {
+            try {
+                const res = await fetch('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': `Bearer ${key}` } });
+                const data = await res.json();
+                if (res.ok && Array.isArray(data.data)) {
+                    const available = data.data.map(m => m.id).filter(id => id && !id.includes('whisper') && !id.includes('guard') && !id.includes('tts') && !id.includes('playai') && !id.includes('orpheus') && !id.includes('safeguard'));
+                    const ordered = [];
+                    for (const pref of PREFERRED_GROQ_MODELS) {
+                        const match = available.find(a => a === pref || a.includes(pref));
+                        if (match && !ordered.includes(match)) ordered.push(match);
+                    }
+                    for (const a of available) { if (!ordered.includes(a)) ordered.push(a); }
+                    if (ordered.length > 0) { discoveredModelsCache.set(provider, ordered.slice(0, 5)); return discoveredModelsCache.get(provider); }
+                }
+            } catch (e) {}
+            return PREFERRED_GROQ_MODELS;
+        }
+        return OPENROUTER_MODELS;
+    }
+
+    async function callSingleProvider(key, model, prompt, imageBase64 = null) {
+        const provider = detectProvider(key);
+
+        if ((provider === 'groq' || provider === 'openrouter') && !imageBase64) {
+            const endpoint = provider === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+                body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature: 0.05, max_tokens: 8192 })
+            });
+            const data = await res.json();
+            if (res.ok && data.choices?.[0]?.message?.content) {
+                return { ok: true, text: data.choices[0].message.content, truncated: data.choices[0].finish_reason === 'length' };
+            }
+            return { ok: false, status: res.status, message: data.error?.message || JSON.stringify(data) };
+        }
+
+        const parts = [{ text: prompt }];
+        if (imageBase64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: imageBase64 } });
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.05, maxOutputTokens: 16384 } })
+        });
+        const data = await res.json();
+        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return { ok: true, text: data.candidates[0].content.parts[0].text, truncated: data.candidates[0].finishReason === 'MAX_TOKENS' };
+        }
+        return { ok: false, status: res.status, message: data.error?.message || JSON.stringify(data) };
+    }
+
+    async function callAIWithSmartFallback(apiKeys, deadKeys, prompt, labelText, imageBase64 = null) {
+        if (!apiKeys.length) throw new Error('من فضلك أدخل مفاتيح الـ API (Gemini أو Groq) في الخانة رقم 1 واضغط «💾 حفظ» أولاً.');
+        const eligibleKeys = imageBase64 ? apiKeys.filter(k => detectProvider(k) === 'gemini') : apiKeys;
+        if (!eligibleKeys.length) throw new Error('الفحص البصري بالصورة يتطلب وجود مفتاح Gemini واحد على الأقل.');
+
+        const maxRounds = 3, totalKeys = eligibleKeys.length, errorsLog = [];
+
+        for (let round = 1; round <= maxRounds; round++) {
+            let hadAliveKey = false, hitRateLimit = false;
+
+            for (let k = 0; k < totalKeys; k++) {
+                if (stopRequested) return { html: '', truncated: false };
+                const activeIdx = currentKeyIndex % totalKeys;
+                const activeKey = eligibleKeys[activeIdx];
+                currentKeyIndex = (activeIdx + 1) % totalKeys;
+
+                if (deadKeys.has(activeKey)) continue;
+                hadAliveKey = true;
+
+                const provider = detectProvider(activeKey);
+                const modelsToTry = await discoverModelsForKey(activeKey);
+
+                for (const model of modelsToTry) {
+                    if (stopRequested) return { html: '', truncated: false };
+                    statusText.textContent = `${labelText} — (${provider.toUpperCase()} / ${model})...`;
+
+                    try {
+                        const result = await callSingleProvider(activeKey, model, prompt, imageBase64);
+                        if (result.ok) {
+                            statusSub.textContent = `✓ نجح باستخدام ${provider.toUpperCase()} (${model})`;
+                            return { html: result.text.replace(/```html/gi, '').replace(/```/g, '').trim(), truncated: !!result.truncated };
+                        }
+                        const errEntry = `[${provider} | ${model} | HTTP ${result.status}] ${result.message}`;
+                        errorsLog.push(errEntry);
+                        statusSub.textContent = errEntry.slice(0, 140);
+                        if (result.status === 429) hitRateLimit = true;
+                        if (result.status === 401 || result.status === 403) { deadKeys.add(activeKey); break; }
+                        await sleep(350);
+                    } catch (err) {
+                        const errEntry = `[${provider} | ${model}] ${err.message || String(err)}`;
+                        errorsLog.push(errEntry);
+                        statusSub.textContent = errEntry.slice(0, 140);
+                        await sleep(350);
+                    }
+                }
+            }
+
+            if (!hadAliveKey) throw new Error('جميع المفاتيح مرفوضة أو غير صالحة:\n' + errorsLog.slice(-4).join('\n'));
+            if (!hitRateLimit) throw new Error('فشل الاتصال بالمفاتيح:\n' + errorsLog.slice(-5).join('\n'));
+
+            if (round < maxRounds) {
+                for (let s = 35; s > 0; s--) {
+                    if (stopRequested) return { html: '', truncated: false };
+                    statusText.textContent = `⏳ تم الوصول للحد اللحظي — استراحة (${s} ثانية) ثم استكمال...`;
+                    await sleep(1000);
+                }
+            }
+        }
+        throw new Error('تعذّر إتمام الطلب:\n' + errorsLog.slice(-5).join('\n'));
+    }
+
+    function buildLecturePrompt(textChunk, isFirstBatch, customIntro, useVisionStrikeRemoval) {
+        const introInstruction = (isFirstBatch && !customIntro) ? `
+1. **المقدمة والدعاء واسم الجروب**: إذا وجدت في بداية النص اسم جروب أو دفعة أو دعاء، لا تضعها داخل بطاقة شرح ولا تترجمها، بل ضعها في أول سطر فقط داخل:
+   <div class="intro-side-note">[اسم الجروب والدعاء]</div>` : `
+1. **تجاهل الهوامش المتكررة**: لا تضع أرقام الصفحات أو الهيدر المتكرر داخل البطاقات.`;
+
+        const strikeRule = useVisionStrikeRemoval ? `
+2. **قاعدة حذف الملغي (هام جداً — انظر للصورة المرفقة بدقة)**:
+   - انظر لصورة الصفحة المرفقة جيداً: **أي سطر، أو فقرة، أو تعداد، أو عنوان، أو صفحة كاملة عليها شرطة شطب (خط مرسوم فوق الكلام)، أو شخبطة بالقلم، أو علامة X، أو كلمة "ملغي" = ملغي تماماً!**
+   - **احذف كل الأجزاء المشطوب عليها بالكامل** ولا تذكرها إطلاقاً لا في الإنجليزي ولا في الترجمة ولا في العامية!
+   - لو الصفحة كلها مشطوب عليها بالكامل، ارجع فقط بـ: <!-- CANCELED_PAGE -->
+   - أما باقي الكلام السليم (غير المشطوب عليه)، انقله **حرفياً 100% بدون حذف أو اختصار أو تغيير أي مصطلح علمي**!` : `
+2. **قاعدة عدم الحذف والالتزام التام بالمصطلحات**:
+   - انقل **كل كلمة، وكل جملة، وكل مثال، وكل رقم، وكل نسبة، وكل نقطة فرعية** بالكامل في قسم English بدون أي اختصار أو حذف، وبنفس المصطلحات العلمية والـ spelling بالضبط.`;
+
+        return `
+أنت مساعد أكاديمي دقيق جداً ومهتم جداً بالراحة البصرية وتنظيم الورق للطباعة على A4.
+${introInstruction}
+${strikeRule}
+
+3. **تنظيم الأرقام والتعداد (قاعدة إجبارية للراحة البصرية)**:
+   - **ممنوع منعاً باتاً** وضع أي أرقام أو تعداد (مثل 1. 2. 3. أو 1- 2- 3- أو a, b, c أو • أو -) في سطر واحد متصل بجانب بعضها!
+   - ضع كل تعداد رقمي داخل \`<ol class="item-list"><li>...</li></ol>\` (بدون تكرار الرقم يدوياً داخل \`<li>\`)، وكل تعداد نقطي داخل \`<ul class="item-list"><li>...</li></ul>\` بحيث يظهر كل عنصر في **سطر مستقل ومنظم تحت الآخر** في الإنجليزي والفصحى والعامية.
+
+4. **حجم البطاقة المتوازن للطباعة على A4 (هام جداً لمنع الفراغات المهدرة)**:
+   - كل بطاقة (\`<section class="topic-card">\`) تجمع: **الفقرة الإنجليزية + ترجمتها الفصحى + شرحها بالعامية** معاً في كتلة واحدة حتى يُطبعوا دائماً في نفس الصفحة ولا ينفصلوا أبداً.
+   - **قاعدة ذهبية لمنع ترك فراغات بيضاء في الورق**: لا تكدّس موضوعاً ضخماً (مثل 8 أو 10 نقاط طويلة) في بطاقة واحدة عملاقة! لو الموضوع طويل، قسّمه بذكاء على بطاقتين أو 3 بطاقات متتالية متوسطة الحجم (كل بطاقة فيها فقرة واحدة أو 3–4 نقاط فقط مع ترجمتها وعاميتها) حتى تمتلئ ورقة A4 بالكامل بدون فراغات مهدرة.
+
+5. **الترجمة والعامية**:
+   - في قسم \`الترجمة:\` ترجم كل جملة غير ملغاة ترجمة علمية دقيقة وكاملة مع الإبقاء على المصطلحات العلمية الإنجليزية كما هي بين قوسين.
+   - في قسم \`بالعامية:\` اشرح كل فقرة غير ملغاة بالعامية المصرية بشكل مبسط ومرتب في نقاط تحت بعضها مع نفس المصطلحات العلمية.
+
+6. أخرج النتيجة مباشرة ككود HTML فقط (بدون \`\`\`html)، بهذا الهيكل:
+
+<section class="topic-card">
+    <div class="topic-title">[عنوان الفكرة بالإنجليزي والعربي]</div>
+    <div class="box en-box"><div class="box-label">English:</div><div class="box-content">[النص الإنجليزي السليم كاملاً 100% ومنظم في قوائم ol/ul]</div></div>
+    <div class="box ar-box"><div class="box-label">الترجمة:</div><div class="box-content">[الترجمة العربية الفصحى كاملة ومنظمة في قوائم ol/ul]</div></div>
+    <div class="box eg-box"><div class="box-label">بالعامية:</div><div class="box-content">[الشرح بالعامية المصرية ومنظم في قوائم ol/ul]</div></div>
+</section>
+
+النص المستخرج من الصفحة:
+${textChunk || '(اقرأ النص مباشرة من صورة الصفحة المرفقة)'}
+`;
+    }
+
+    function splitTextInHalf(text) {
+        const lines = text.split('\n');
+        if (lines.length < 4) return [text];
+        const mid = Math.floor(lines.length / 2);
+        return [lines.slice(0, mid).join('\n').trim(), lines.slice(mid).join('\n').trim()].filter(Boolean);
+    }
+
+    async function processTextChunkGuarded(apiKeys, deadKeys, textChunk, isFirstBatch, customIntro, labelText, depth = 0) {
+        const prompt = buildLecturePrompt(textChunk, isFirstBatch, customIntro, false);
+        const res = await callAIWithSmartFallback(apiKeys, deadKeys, prompt, labelText, null);
+        if (stopRequested) return res.html;
+
+        const plainOutputLen = res.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
+        const inputLen = textChunk.replace(/\s+/g, ' ').trim().length;
+        const looksShortened = (inputLen > 600 && plainOutputLen < inputLen * 0.95);
+
+        if ((res.truncated || looksShortened) && depth < 2) {
+            const halves = splitTextInHalf(textChunk);
+            if (halves.length === 2) {
+                statusSub.textContent = `🛡️ تم اكتشاف محاولة اختصار — تقسيم تلقائي لنصفين لضمان نقل 100%...`;
+                await sleep(500);
+                const h1 = await processTextChunkGuarded(apiKeys, deadKeys, halves[0], isFirstBatch, customIntro, labelText + ' (1/2)', depth + 1);
+                if (stopRequested) return h1;
+                await sleep(700);
+                const h2 = await processTextChunkGuarded(apiKeys, deadKeys, halves[1], false, customIntro, labelText + ' (2/2)', depth + 1);
+                return h1 + '\n' + h2;
+            }
+        }
+        return res.html;
+    }
+
+    async function processSingleLecture() {
+        const apiKeys = getApiKeysList();
+        const customTitle = document.getElementById('lectureTitle').value.trim();
+        const customIntro = document.getElementById('customIntro').value.trim();
+        const chunkSize = parseInt(document.getElementById('chunkSizeSelect').value, 10) || 2;
+        const defaultCols = parseInt(document.getElementById('defaultLayoutSelect').value, 10) || 2;
+        const useVision = document.getElementById('singleVisionCheck').checked;
+
+        errorBox.style.display = 'none';
+        downloadSection.style.display = 'none';
+        doneLecturesList.innerHTML = '';
+        statusSub.textContent = '';
+
+        if (!apiKeys.length) return showError('من فضلك أدخل مفاتيح الـ API في الخانة رقم 1 واضغط «💾 حفظ» أولاً.');
+        if (!pdfFileInput.files.length) return showError('من فضلك اختر ملف الـ PDF أولاً.');
+
+        const file = pdfFileInput.files[0];
+        const finalTitle = customTitle || file.name.replace(/\.pdf$/i, '');
+
+        stopRequested = false;
+        convertBtn.disabled = true;
+        stopBtn.style.display = 'inline-block';
+        stopBtn.disabled = false;
+        stopBtn.textContent = '⏹️ إيقاف وحفظ ما تم';
+        statusArea.style.display = 'block';
+        progressFill.style.width = '5%';
+
+        let allGeneratedCards = '';
+        const deadKeys = new Set();
+
+        try {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const totalPages = pdf.numPages;
+
+            if (useVision) {
+                for (let p = 1; p <= totalPages; p++) {
+                    if (stopRequested) break;
+                    progressFill.style.width = `${Math.round((p / totalPages) * 95)}%`;
+                    const page = await pdf.getPage(p);
+                    const { text } = await extractPageLinesClean(page);
+                    const imgBase64 = await renderPageToBase64Jpeg(page);
+                    const prompt = buildLecturePrompt(text, p === 1, customIntro, true);
+                    const res = await callAIWithSmartFallback(apiKeys, deadKeys, prompt, `👁️ فحص وتحويل الصفحة ${p} من ${totalPages}`, imgBase64);
+                    if (res.html && !res.html.includes('CANCELED_PAGE')) allGeneratedCards += res.html + '\n';
+                    if (p < totalPages && !stopRequested) await sleep(900);
+                }
+            } else {
+                const allPagesText = [];
+                for (let i = 1; i <= totalPages; i++) {
+                    if (stopRequested) break;
+                    statusText.textContent = `جاري استخراج النص من الصفحة ${i} من ${totalPages}...`;
+                    progressFill.style.width = `${Math.round((i / totalPages) * 15)}%`;
+                    const page = await pdf.getPage(i);
+                    const { text } = await extractPageLinesClean(page);
+                    if (text.trim()) allPagesText.push(`--- صفحة ${i} ---\n${text}`);
+                }
+                if (!allPagesText.length) throw new Error('لم يتم العثور على نص في الملف (فعّل خيار الفحص بالصورة لو الملف مصوّر Scan).');
+                const totalBatches = Math.ceil(allPagesText.length / chunkSize);
+                for (let b = 0; b < totalBatches; b++) {
+                    if (stopRequested) break;
+                    const chunk = allPagesText.slice(b * chunkSize, (b + 1) * chunkSize).join('\n\n');
+                    progressFill.style.width = `${15 + Math.round(((b + 1) / totalBatches) * 80)}%`;
+                    const html = await processTextChunkGuarded(apiKeys, deadKeys, chunk, b === 0, customIntro, `تحويل الجزء ${b + 1} من ${totalBatches}`);
+                    allGeneratedCards += html + '\n';
+                    if (b + 1 < totalBatches && !stopRequested) await sleep(1000);
+                }
+            }
+
+            if (allGeneratedCards.trim()) {
+                progressFill.style.width = '100%';
+                statusText.textContent = stopRequested ? '⏹️ تم الإيقاف وحفظ ما تم إنجازه.' : '✅ تم الانتهاء بنجاح 100%!';
+                prepareAndDownloadHTML(finalTitle + (stopRequested ? '_جزء_محفوظ' : ''), customIntro, allGeneratedCards, defaultCols, true);
+            } else {
+                statusText.textContent = 'لم يتم إنتاج محتوى (أو تم الإلغاء).';
+            }
+        } catch (err) {
+            showError(err.message || String(err));
+            if (allGeneratedCards.trim()) prepareAndDownloadHTML(finalTitle + '_جزء_محفوظ', customIntro, allGeneratedCards, defaultCols, true);
+        } finally {
+            convertBtn.disabled = false;
+            stopBtn.style.display = 'none';
+        }
+    }
+
+    async function scanBookLectures() {
+        const apiKeys = getApiKeysList();
+        errorBox.style.display = 'none';
+        downloadSection.style.display = 'none';
+        doneLecturesList.innerHTML = '';
+        lecturesPanel.style.display = 'none';
+
+        if (!bookPdfFileInput.files.length) return showError('من فضلك اختر ملف الكتاب (PDF) أولاً.');
+
+        scanBookBtn.disabled = true;
+        statusArea.style.display = 'block';
+        statusSub.textContent = '';
+        progressFill.style.width = '5%';
+        statusText.textContent = 'جاري فتح الكتاب وقراءة فهرس وعناوين الصفحات...';
+
+        try {
+            loadedBookFile = bookPdfFileInput.files[0];
+            const arrayBuffer = await loadedBookFile.arrayBuffer();
+            loadedBookPdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            loadedBookTotalPages = loadedBookPdf.numPages;
+
+            let outlineEntries = [];
+            try {
+                const outline = await loadedBookPdf.getOutline();
+                if (outline && outline.length > 0) {
+                    for (const item of outline) {
+                        let dest = item.dest;
+                        if (typeof dest === 'string') dest = await loadedBookPdf.getDestination(dest);
+                        if (Array.isArray(dest) && dest[0]) {
+                            const pageIndex = await loadedBookPdf.getPageIndex(dest[0]);
+                            outlineEntries.push({ title: item.title.trim(), startPage: pageIndex + 1 });
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            if (outlineEntries.length >= 2) {
+                outlineEntries.sort((a, b) => a.startPage - b.startPage);
+                detectedLectures = outlineEntries.map((item, idx) => ({
+                    selected: true,
+                    title: item.title,
+                    startPage: item.startPage,
+                    endPage: idx < outlineEntries.length - 1 ? Math.max(item.startPage, outlineEntries[idx + 1].startPage - 1) : loadedBookTotalPages
+                }));
+                renderLecturesList();
+                progressFill.style.width = '100%';
+                statusText.textContent = `✅ تم استخراج ${detectedLectures.length} محاضرة من فهرس الكتاب (${loadedBookTotalPages} صفحة).`;
+                return;
+            }
+
+            const pageSummaries = [];
+            for (let p = 1; p <= loadedBookTotalPages; p++) {
+                statusText.textContent = `جاري مسح عناوين الصفحة ${p} من ${loadedBookTotalPages}...`;
+                progressFill.style.width = `${Math.round((p / loadedBookTotalPages) * 70)}%`;
+                const page = await loadedBookPdf.getPage(p);
+                const { text } = await extractPageLinesClean(page);
+                if (text.trim()) {
+                    const lines = text.split('\n').filter(Boolean);
+                    const snippet = p <= 6 ? lines.slice(0, 22).join(' | ') : lines.slice(0, 6).join(' | ');
+                    pageSummaries.push(`[صفحة ${p}]: ${snippet.slice(0, 260)}`);
+                }
+            }
+
+            if (pageSummaries.length === 0) {
+                detectedLectures = [];
+                for (let s = 1; s <= loadedBookTotalPages; s += 10) {
+                    const e = Math.min(loadedBookTotalPages, s + 9);
+                    detectedLectures.push({ selected: true, title: `محاضرة (صفحة ${s} إلى ${e})`, startPage: s, endPage: e });
+                }
+                renderLecturesList();
+                progressFill.style.width = '100%';
+                statusText.textContent = `⚠️ الكتاب مصوّر (Scan) — تم تقسيمه كل 10 صفحات ويمكنك تعديل الأرقام والأسماء بالأسفل.`;
+                return;
+            }
+
+            if (!apiKeys.length) {
+                throw new Error('من فضلك أدخل مفاتيح الـ API في الخانة رقم 1 واضغط «💾 حفظ» لتحليل فهرس الكتاب بالذكاء الاصطناعي.');
+            }
+
+            statusText.textContent = '🧠 جاري تحليل فهرس الكتاب وتحديد أسماء المحاضرات وأرقام صفحاتها...';
+            progressFill.style.width = '85%';
+
+            const digest = pageSummaries.join('\n').slice(0, 28000);
+            const tocPrompt = `
+أمامك مقتطفات من بداية كل صفحة في كتاب جامعي مكون من ${loadedBookTotalPages} صفحة.
+استخرج قائمة بجميع المحاضرات أو الفصول (Lectures / Chapters) مع رقم صفحة البداية (startPage) ورقم صفحة النهاية (endPage) بدقة بناءً على [صفحة X].
+أرجع النتيجة بصيغة JSON Array فقط بدون أي نص قبلها أو بعدها:
+[{"title": "اسم المحاضرة", "startPage": 3, "endPage": 14}]
+
+مقتطفات صفحات الكتاب:
+${digest}
+`;
+            const deadKeys = new Set();
+            const res = await callAIWithSmartFallback(apiKeys, deadKeys, tocPrompt, 'تحليل فهرس الكتاب', null);
+
+            let parsed = [];
+            try {
+                const jsonMatch = res.html.match(/\[[\s\S]*\]/);
+                if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
+            } catch (e) {}
+
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                detectedLectures = parsed.map((item, idx) => ({
+                    selected: true,
+                    title: String(item.title || `محاضرة ${idx + 1}`).trim(),
+                    startPage: Math.max(1, Math.min(loadedBookTotalPages, parseInt(item.startPage, 10) || 1)),
+                    endPage: Math.max(1, Math.min(loadedBookTotalPages, parseInt(item.endPage, 10) || loadedBookTotalPages))
+                }));
+            } else {
+                detectedLectures = [{ selected: true, title: 'المحاضرة 1', startPage: 1, endPage: Math.min(15, loadedBookTotalPages) }];
+            }
+
+            renderLecturesList();
+            progressFill.style.width = '100%';
+            statusText.textContent = `✅ تم اكتشاف ${detectedLectures.length} محاضرة في الكتاب (${loadedBookTotalPages} صفحة)!`;
+        } catch (err) {
+            showError(err.message || String(err));
+        } finally {
+            scanBookBtn.disabled = false;
+        }
+    }
+
+    function renderLecturesList() {
+        lecturesPanel.style.display = 'block';
+        lecturesCountTitle.textContent = `📑 المحاضرات المستخرجة (${detectedLectures.length} محاضرة — إجمالي الكتاب ${loadedBookTotalPages} صفحة):`;
+        lecturesListEl.innerHTML = '';
+        detectedLectures.forEach((lec, idx) => {
+            const row = document.createElement('div');
+            row.className = 'lecture-item';
+            row.innerHTML = `
+                <input type="checkbox" ${lec.selected ? 'checked' : ''} onchange="detectedLectures[${idx}].selected = this.checked">
+                <input type="text" value="${escapeHtml(lec.title)}" oninput="detectedLectures[${idx}].title = this.value" placeholder="اسم المحاضرة">
+                <input type="number" min="1" max="${loadedBookTotalPages}" value="${lec.startPage}" oninput="detectedLectures[${idx}].startPage = parseInt(this.value,10)||1" title="من صفحة">
+                <input type="number" min="1" max="${loadedBookTotalPages}" value="${lec.endPage}" oninput="detectedLectures[${idx}].endPage = parseInt(this.value,10)||1" title="إلى صفحة">
+                <button type="button" class="remove-lec-btn" onclick="removeLectureRow(${idx})" title="حذف">✕</button>
+            `;
+            lecturesListEl.appendChild(row);
+        });
+    }
+
+    function toggleAllLectures(state) { detectedLectures.forEach(l => l.selected = state); renderLecturesList(); }
+    function addManualLectureRow() {
+        const lastEnd = detectedLectures.length ? detectedLectures[detectedLectures.length - 1].endPage : 0;
+        const start = Math.min(loadedBookTotalPages || 1, lastEnd + 1);
+        const end = Math.min(loadedBookTotalPages || start, start + 9);
+        detectedLectures.push({ selected: true, title: `محاضرة ${detectedLectures.length + 1}`, startPage: start, endPage: end });
+        renderLecturesList();
+    }
+    function removeLectureRow(idx) { detectedLectures.splice(idx, 1); renderLecturesList(); }
+
+    async function processSelectedBookLectures() {
+        const apiKeys = getApiKeysList();
+        const selected = detectedLectures.filter(l => l.selected);
+        if (!apiKeys.length) return showError('من فضلك أدخل مفاتيح الـ API في الخانة رقم 1 واضغط «💾 حفظ» أولاً.');
+        if (!loadedBookPdf) return showError('من فضلك افحص الكتاب أولاً.');
+        if (!selected.length) return showError('من فضلك علم صح ✅ على محاضرة واحدة على الأقل.');
+
+        const removeMode = document.getElementById('bookRemoveMode').value;
+        const outputMode = document.getElementById('bookOutputMode').value;
+        const bookIntro = document.getElementById('bookIntro').value.trim();
+        const defaultCols = parseInt(document.getElementById('bookLayoutSelect').value, 10) || 2;
+        const useVision = (removeMode === 'vision');
+
+        errorBox.style.display = 'none';
+        downloadSection.style.display = 'none';
+        doneLecturesList.innerHTML = '';
+        stopRequested = false;
+
+        convertSelectedBtn.disabled = true;
+        scanBookBtn.disabled = true;
+        stopBookBtn.style.display = 'inline-block';
+        stopBookBtn.disabled = false;
+        stopBookBtn.textContent = '⏹️ إيقاف وحفظ ما تم';
+        statusArea.style.display = 'block';
+
+        const deadKeys = new Set();
+        let mergedAllCards = '';
+        const totalPagesToProcess = selected.reduce((sum, l) => sum + Math.max(1, (l.endPage - l.startPage + 1)), 0);
+        let processedPagesCount = 0;
+
+        try {
+            for (let li = 0; li < selected.length; li++) {
+                if (stopRequested) break;
+                const lec = selected[li];
+                const startP = Math.max(1, Math.min(loadedBookTotalPages, lec.startPage));
+                const endP = Math.max(startP, Math.min(loadedBookTotalPages, lec.endPage));
+                let lecCardsHTML = '';
+
+                if (useVision) {
+                    for (let p = startP; p <= endP; p++) {
+                        if (stopRequested) break;
+                        processedPagesCount++;
+                        progressFill.style.width = `${Math.round((processedPagesCount / totalPagesToProcess) * 98)}%`;
+                        const page = await loadedBookPdf.getPage(p);
+                        const { text } = await extractPageLinesClean(page);
+                        const imgBase64 = await renderPageToBase64Jpeg(page);
+                        const prompt = buildLecturePrompt(text, p === startP, bookIntro, true);
+                        const label = `📚 [${li + 1}/${selected.length}] ${lec.title} — 👁️ صفحة ${p} (من ${startP} إلى ${endP})`;
+                        const res = await callAIWithSmartFallback(apiKeys, deadKeys, prompt, label, imgBase64);
+                        if (res.html && !res.html.includes('CANCELED_PAGE')) {
+                            lecCardsHTML += res.html + '\n';
+                        } else if (res.html && res.html.includes('CANCELED_PAGE')) {
+                            statusSub.textContent = `✂️ تم تخطي الصفحة ${p} لأنها ملغاة بالكامل`;
+                        }
+                        if (p < endP && !stopRequested) await sleep(900);
+                    }
+                } else {
+                    const lecPagesText = [];
+                    for (let p = startP; p <= endP; p++) {
+                        const page = await loadedBookPdf.getPage(p);
+                        const { text } = await extractPageLinesClean(page);
+                        if (text.trim()) lecPagesText.push(`--- صفحة ${p} ---\n${text}`);
+                    }
+                    const chunkSize = 2;
+                    for (let i = 0; i < lecPagesText.length; i += chunkSize) {
+                        if (stopRequested) break;
+                        const chunk = lecPagesText.slice(i, i + chunkSize).join('\n\n');
+                        processedPagesCount += Math.min(chunkSize, lecPagesText.length - i);
+                        progressFill.style.width = `${Math.min(98, Math.round((processedPagesCount / totalPagesToProcess) * 98))}%`;
+                        const label = `📚 [${li + 1}/${selected.length}] ${lec.title} — جزء ${Math.floor(i / chunkSize) + 1}`;
+                        const html = await processTextChunkGuarded(apiKeys, deadKeys, chunk, i === 0, bookIntro, label);
+                        lecCardsHTML += html + '\n';
+                        if (i + chunkSize < lecPagesText.length && !stopRequested) await sleep(1000);
+                    }
+                }
+
+                if (lecCardsHTML.trim()) {
+                    if (outputMode === 'separate') {
+                        const blobUrl = createLectureBlobUrl(lec.title, bookIntro, lecCardsHTML, defaultCols);
+                        addDoneLectureDownloadRow(lec.title + (stopRequested ? '_جزء_محفوظ' : ''), blobUrl);
+                        triggerUrlDownload(blobUrl, `${lec.title}.html`);
+                    } else {
+                        mergedAllCards += `<div class="topic-card" style="background:#e0f2fe;border-color:#0284c7;text-align:center;"><strong style="font-size:1.1em;color:#0f4c81;">📘 ${escapeHtml(lec.title)} (صفحة ${startP} - ${endP})</strong></div>\n` + lecCardsHTML + '\n';
+                    }
+                }
+            }
+
+            if (outputMode === 'merged' && mergedAllCards.trim()) {
+                const bookTitle = (loadedBookFile ? loadedBookFile.name.replace(/\.pdf$/i, '') : 'محاضرات_الكتاب') + '_مجمع';
+                prepareAndDownloadHTML(bookTitle, bookIntro, mergedAllCards, defaultCols, true);
+            }
+
+            progressFill.style.width = '100%';
+            statusText.textContent = stopRequested
+                ? '⏹️ تم الإيقاف وحفظ كل ما تم إنجازه بالأسفل.'
+                : '✅ تم تحويل جميع المحاضرات المختارة وحذف الملغي بنجاح 100%!';
+        } catch (err) {
+            showError(err.message || String(err));
+            if (outputMode === 'merged' && mergedAllCards.trim()) prepareAndDownloadHTML('محاضرات_الكتاب_جزء_محفوظ', bookIntro, mergedAllCards, defaultCols, true);
+        } finally {
+            convertSelectedBtn.disabled = false;
+            scanBookBtn.disabled = false;
+            stopBookBtn.style.display = 'none';
+        }
+    }
+
+    function addDoneLectureDownloadRow(title, blobUrl) {
+        const div = document.createElement('div');
+        div.className = 'done-item';
+        const span = document.createElement('span');
+        span.textContent = `✅ ${title}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '📥 تحميل المحاضرة';
+        btn.onclick = () => triggerUrlDownload(blobUrl, `${title}.html`);
+        div.appendChild(span);
+        div.appendChild(btn);
+        doneLecturesList.appendChild(div);
+    }
+
+    function postProcessLists(cardsHTML) {
+        const container = document.createElement('div');
+        container.innerHTML = cardsHTML;
+        container.querySelectorAll('.box').forEach((box) => {
+            const existingLists = box.querySelectorAll('ol, ul');
+            if (existingLists.length > 0) {
+                existingLists.forEach(list => list.classList.add('item-list'));
+                return;
+            }
+            const targetEl = box.querySelector('.box-content') || box;
+            const rawHtml = targetEl.innerHTML;
+            const hasSeqOne = /(?:^|[\s:>])([1١])[\.\-\)]\s+/.test(rawHtml);
+            const hasSeqTwo = /\s+([2٢])[\.\-\)]\s+/.test(rawHtml);
+            if (hasSeqOne && hasSeqTwo) {
+                const parts = rawHtml.split(/(?=(?:^|\s)[1-9١-٩][0-9٠-٩]?[\.\-\)]\s+)/);
+                if (parts.length >= 3) {
+                    const leadParts = [], listItems = [];
+                    for (const part of parts) {
+                        const trimmed = part.trim();
+                        if (!trimmed) continue;
+                        if (/^[1-9١-٩][0-9٠-٩]?[\.\-\)]\s+/.test(trimmed)) listItems.push(trimmed.replace(/^[1-9١-٩][0-9٠-٩]?[\.\-\)]\s+/, '').trim());
+                        else leadParts.push(trimmed);
+                    }
+                    if (listItems.length >= 2) {
+                        const leadHtml = leadParts.length ? `<div class="list-lead">${leadParts.join(' ')}</div>` : '';
+                        targetEl.innerHTML = `${leadHtml}<ol class="item-list">${listItems.map(i => `<li>${i}</li>`).join('')}</ol>`;
+                        return;
+                    }
+                }
+            }
+            if ((rawHtml.match(/•/g) || []).length >= 2) {
+                const parts = rawHtml.split('•').map(s => s.trim()).filter(Boolean);
+                if (parts.length >= 2) {
+                    const hasLead = !rawHtml.trim().startsWith('•');
+                    const leadHtml = hasLead ? `<div class="list-lead">${parts.shift()}</div>` : '';
+                    targetEl.innerHTML = `${leadHtml}<ul class="item-list">${parts.map(i => `<li>${i}</li>`).join('')}</ul>`;
+                }
+            }
+        });
+        return container.innerHTML;
+    }
+
+    function createLectureBlobUrl(title, customIntro, cardsHTML, defaultCols = 2) {
+        let extractedIntro = customIntro;
+        const introRegex = /<div class="intro-side-note">([\s\S]*?)<\/div>/i;
+        const match = cardsHTML.match(introRegex);
+        if (match) {
+            if (!extractedIntro) extractedIntro = match[1].trim();
+            cardsHTML = cardsHTML.replace(introRegex, '');
+        }
+        cardsHTML = postProcessLists(cardsHTML);
+        const safeTitle = escapeHtml(title);
+        const safePdfFilename = JSON.stringify(`${title}.pdf`);
+        const safeHtmlFilename = JSON.stringify(`${title}_معدل.html`);
+        const introHTML = extractedIntro ? `<div class="header-side-box">${extractedIntro}</div>` : '';
+
+        const fullHTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${safeTitle}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
+    <style>
+        :root { --font-scale: 12.2px; --cols: ${defaultCols}; --header-1: #0f4c81; --header-2: #1b6ca8; --en-bg: #f8fafc; --en-border: #2563eb; --ar-bg: #f0fdf4; --ar-border: #16a34a; --eg-bg: #fffbeb; --eg-border: #d97706; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background-color: #e2e8f0; color: #1e293b; padding: 8px; line-height: 1.56; font-size: var(--font-scale); }
+        .toolbar { background: #1e293b; color: #fff; padding: 9px 14px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 5px; z-index: 1000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .tool-btn { background: #3b82f6; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .tool-btn.pdf-btn { background: #10b981; }
+        .tool-btn.print-btn { background: #f59e0b; color: #111827; }
+        .tool-btn.edit-btn { background: #8b5cf6; }
+        .tool-btn.save-btn { background: #0ea5e9; display: none; }
+        .tool-btn.toggle-off { background: #475569; opacity: 0.75; }
+        .search-input { padding: 5px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-family: 'Cairo', sans-serif; font-size: 12px; width: 170px; }
+        #printableArea { background: #ffffff; padding: 10px; border-radius: 8px; width: 100%; }
+        .main-header { background: linear-gradient(135deg, var(--header-1), var(--header-2)); color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .main-header h1 { font-size: 1.32em; margin: 0; }
+        .header-side-box { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); border-right: 4px solid #fde047; padding: 5px 10px; border-radius: 8px; font-size: 0.9em; font-weight: 600; color: #fef9c3; max-width: 55%; }
+        .two-column-grid { column-count: var(--cols); column-gap: 10px; column-fill: auto; width: 100%; }
+        .topic-card { background: #fff; border-radius: 8px; padding: 8px 10px; margin-bottom: 9px; border: 1px solid #cbd5e1; border-top: 3px solid var(--header-2); display: block; width: 100%; break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid; }
+        body.allow-split .topic-card { break-inside: auto; page-break-inside: auto; -webkit-column-break-inside: auto; }
+        .topic-title { font-size: 1.06em; font-weight: 800; color: var(--header-1); margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1.5px dashed #cbd5e1; break-after: avoid; page-break-after: avoid; }
+        .box { padding: 6px 9px; border-radius: 6px; margin-bottom: 6px; font-size: 0.97em; break-inside: avoid; page-break-inside: avoid; }
+        .box:last-child { margin-bottom: 0; }
+        .box-label { font-weight: 800; font-size: 0.85em; display: block; margin-bottom: 3px; }
+        .box-content { display: block; }
+        .list-lead { margin-bottom: 4px; font-weight: 700; }
+        .box ol, .box ul, .item-list { display: block; margin: 4px 0 2px 0; padding-right: 20px; padding-left: 0; list-style-position: outside; }
+        .en-box ol, .en-box ul, .en-box .item-list { padding-right: 0; padding-left: 22px; }
+        .box li { display: list-item; margin-bottom: 4px; line-height: 1.54; break-inside: avoid; page-break-inside: avoid; }
+        .box li:last-child { margin-bottom: 0; }
+        .box ol li::marker { font-weight: 800; }
+        .en-box ol li::marker { color: var(--en-border); }
+        .ar-box ol li::marker { color: var(--ar-border); }
+        .eg-box ol li::marker { color: var(--eg-border); }
+        .en-box { background-color: var(--en-bg); border-left: 3.5px solid var(--en-border); color: #0f172a; direction: ltr; text-align: left; font-family: 'Segoe UI', Tahoma, sans-serif; line-height: 1.48; }
+        .en-box .box-label { color: var(--en-border); }
+        .ar-box { background-color: var(--ar-bg); border-right: 3.5px solid var(--ar-border); color: #064e3b; }
+        .ar-box .box-label { color: var(--ar-border); }
+        .eg-box { background-color: var(--eg-bg); border-right: 3.5px solid var(--eg-border); color: #78350f; }
+        .eg-box .box-label { color: var(--eg-border); }
+        body.hide-ar .ar-box { display: none !important; }
+        body.hide-eg .eg-box { display: none !important; }
+        .topic-card.search-hidden { display: none !important; }
+        @media (max-width: 768px) { .two-column-grid { column-count: 1; } .header-side-box { max-width: 100%; } }
+        @page { size: A4 portrait; margin: 5mm; }
+        @media print {
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            html, body { width: 100%; background: #fff !important; padding: 0 !important; margin: 0 !important; }
+            .toolbar { display: none !important; }
+            #printableArea { padding: 0 !important; margin: 0 !important; width: 100% !important; border-radius: 0 !important; }
+            .two-column-grid { column-count: var(--cols); column-gap: 7px; column-fill: auto; width: 100% !important; }
+            .topic-card { margin-bottom: 6px; padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <strong>⚙️ التحكم:</strong>
+            <button type="button" class="tool-btn" onclick="changeFont(-0.5)">خط أصغر ➖</button>
+            <button type="button" class="tool-btn" onclick="changeFont(0.5)">خط أكبر ➕</button>
+            <button type="button" class="tool-btn" id="colsBtn" onclick="toggleCols()">الأعمدة (${defaultCols}) 📐</button>
+            <button type="button" class="tool-btn" id="splitBtn" onclick="toggleSplitMode()">📄 فقرة كاملة بالصفحة</button>
+            <button type="button" class="tool-btn" id="toggleArBtn" onclick="toggleSection('ar')">الفصحى ✓</button>
+            <button type="button" class="tool-btn" id="toggleEgBtn" onclick="toggleSection('eg')">العامية ✓</button>
+        </div>
+        <div class="toolbar-group">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 ابحث في المحاضرة..." oninput="filterCards(this.value)">
+            <button type="button" class="tool-btn edit-btn" id="editBtn" onclick="toggleEdit()">✏️ تعديل</button>
+            <button type="button" class="tool-btn save-btn" id="saveHtmlBtn" onclick="saveEditedHTML()">💾 حفظ التعديلات</button>
+            <button type="button" class="tool-btn print-btn" onclick="window.print()">🖨️ طباعة / PDF (الأفضل)</button>
+            <button type="button" class="tool-btn pdf-btn" onclick="downloadDirectPDF()">📥 PDF مباشر</button>
+        </div>
+    </div>
+    <div id="printableArea">
+        <header class="main-header"><h1>${safeTitle}</h1>${introHTML}</header>
+        <main class="two-column-grid">${cardsHTML}</main>
+    </div>
+    <script>
+        let currentFont = 12.2, currentCols = ${defaultCols}, isEditable = false, allowSplit = false;
+        function changeFont(d) { currentFont = Math.max(8.5, Math.min(20, +(currentFont + d).toFixed(1))); document.documentElement.style.setProperty('--font-scale', currentFont + 'px'); }
+        function toggleCols() { currentCols = currentCols === 2 ? 3 : (currentCols === 3 ? 1 : 2); document.documentElement.style.setProperty('--cols', currentCols); document.getElementById('colsBtn').textContent = 'الأعمدة (' + currentCols + ') 📐'; }
+        function toggleSplitMode() { allowSplit = !allowSplit; document.body.classList.toggle('allow-split', allowSplit); document.getElementById('splitBtn').textContent = allowSplit ? '📑 وضع الضغط الأقصى' : '📄 فقرة كاملة بالصفحة'; }
+        function toggleSection(type) {
+            const cls = type === 'ar' ? 'hide-ar' : 'hide-eg';
+            const btn = document.getElementById(type === 'ar' ? 'toggleArBtn' : 'toggleEgBtn');
+            const hidden = document.body.classList.toggle(cls);
+            btn.classList.toggle('toggle-off', hidden);
+            btn.textContent = (type === 'ar' ? 'الفصحى ' : 'العامية ') + (hidden ? '✕' : '✓');
+        }
+        function filterCards(q) { q = (q || '').trim().toLowerCase(); document.querySelectorAll('.topic-card').forEach(c => c.classList.toggle('search-hidden', q && !c.innerText.toLowerCase().includes(q))); }
+        function toggleEdit() {
+            isEditable = !isEditable;
+            const area = document.getElementById('printableArea'), btn = document.getElementById('editBtn'), saveBtn = document.getElementById('saveHtmlBtn');
+            area.contentEditable = isEditable;
+            btn.textContent = isEditable ? '✅ إنهاء التعديل' : '✏️ تعديل';
+            btn.style.background = isEditable ? '#dc2626' : '#8b5cf6';
+            area.style.outline = isEditable ? '2px dashed #8b5cf6' : 'none';
+            if (isEditable) saveBtn.style.display = 'inline-block';
+        }
+        function saveEditedHTML() {
+            const area = document.getElementById('printableArea'), prev = area.contentEditable;
+            area.contentEditable = false; area.style.outline = 'none';
+            const docHtml = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+            area.contentEditable = prev;
+            const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = ${safeHtmlFilename};
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+        function downloadDirectPDF() {
+            html2pdf().set({
+                margin: [5, 5, 5, 5], filename: ${safePdfFilename},
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'], avoid: ['.topic-card', '.box', '.topic-title', 'li'] }
+            }).from(document.getElementById('printableArea')).save();
+        }
+    <\/script>
+</body>
+</html>`;
+
+        return URL.createObjectURL(new Blob([fullHTML], { type: 'text/html;charset=utf-8' }));
+    }
+
+    function prepareAndDownloadHTML(title, customIntro, cardsHTML, defaultCols = 2, autoDownload = true) {
+        if (lastGeneratedBlobUrl) URL.revokeObjectURL(lastGeneratedBlobUrl);
+        lastGeneratedBlobUrl = createLectureBlobUrl(title, customIntro, cardsHTML, defaultCols);
+        lastGeneratedFileName = `${title}.html`;
+        downloadSection.style.display = 'block';
+        manualDownloadBtn.onclick = () => triggerUrlDownload(lastGeneratedBlobUrl, lastGeneratedFileName);
+        if (autoDownload) triggerUrlDownload(lastGeneratedBlobUrl, lastGeneratedFileName);
+    }
+
+    function triggerUrlDownload(url, filename) {
+        if (!url) return;
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
 </body>
 </html>
